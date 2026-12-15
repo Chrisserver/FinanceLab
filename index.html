@@ -64,6 +64,7 @@ select{flex:1;width:100%;border:0;background:none;color:var(--ink);font-family:i
 .in.ro{border-style:dashed;background:transparent}.rov{flex:1;font:600 17px ui-monospace,Menlo,monospace;padding:10px 0;color:var(--acc)}
 .f small{display:block;color:var(--mut);font-size:12px;margin:-2px 0 4px}
 .dp{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:10px}.ai>.two{padding-top:14px}.kn{border-left:3px solid var(--acc2);padding-left:10px;margin:14px 0 8px}
+.up{margin-bottom:18px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}.rw small{color:var(--mut);font-size:12px}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:460px;width:92%}dialog::backdrop{background:rgba(0,0,0,.55)}dialog label.note{display:block;margin-top:0}
 .gi{display:block;width:100%;margin:4px 0 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);cursor:pointer}.chk input{accent-color:var(--acc);width:18px;height:18px}
@@ -107,6 +108,7 @@ h2{font-size:17px;margin:22px 0 12px}
 <p class="note">Amounts in CAD. Mortgage uses Canadian semi-annual compounding; CMHC premium is an estimate. These are planning tools, not financial advice.</p></div>
 
 <div class="pn" id="p-res">
+<div class="card up"><div class="lbl">Cash needed up front · deposits &amp; down payments</div><div class="big" id="ut">$0</div><div class="split" id="ub"></div><div id="ur"></div><p class="note">Based on the current numbers in each calculator: the house and car down payments plus the wedding deposit (the deposit is already part of the wedding total).</p></div>
 <div class="grid3" id="kp"></div>
 <div id="per"></div>
 <h2>Saved calculations</h2><div class="grid3" id="sc"></div>
@@ -140,20 +142,20 @@ car:{g:'loans',t:'🚗 Car 1 loan',main:'Monthly payment',leg:['Principal paid',
 f:[['price','Vehicle price',5000,150000,500,35000,'$'],['down','Down payment / trade-in',0,80000,500,5000,'$'],['rate','Interest rate',0,20,.05,7.5,'%'],['term','Term (months)',12,96,12,72,'mo'],['run','Insurance, fuel & upkeep per month',0,2000,10,350,'$']],
 chk:['tax','Add Québec sales tax (14.975%)'],
 calc(v){const P=Math.max(v.price*(v.tax?1.14975:1)-v.down,0),r=v.rate/1200,m=pmt(P,r,v.term),T=m*v.term;
-return{m,r:[P,T-P,T,m+v.run],y:loan(P,r,v.term,m),bud:{car:m,carrun:v.run}}}},
+return{m,dp:v.down,r:[P,T-P,T,m+v.run],y:loan(P,r,v.term,m),bud:{car:m,carrun:v.run}}}},
 house:{g:'loans',t:'🏠 House mortgage',main:'Monthly mortgage payment',leg:['Principal paid','Interest paid'],lab:['Mortgage incl. CMHC premium','CMHC premium (est.)','Total interest','Monthly housing cost (all-in)'],
 f:[['price','Home price',0,0,0,475000,'$'],['down','Down payment (amount · percentage)',0,0,0,47500,'dp'],['ro','Remaining to finance (home price − down payment)',0,0,0,0,'ro'],['rate','Interest rate',0,0,0,4.5,'%'],['yrs','Amortization (years)',0,0,0,25,'yrs'],['freq','Payment frequency',0,0,0,0,'sel',['Monthly','Twice a month (semi-monthly)','Bi-weekly (every 2 weeks)','Accelerated bi-weekly']],['ex','Property tax, insurance & heating per month',0,0,0,450,'$']],
 calc(v){const dp=Math.min(v.down,v.price),rem=v.price-dp,pc=v.price?dp/v.price*100:0,cm=pc>=20?0:pc>=15?.028:pc>=10?.031:.04,P=rem*(1+cm),q=[12,24,26,26][v.freq],j=1+v.rate/200,rq=Math.pow(j,2/q)-1,m=v.freq==3?pmt(P,Math.pow(j,1/6)-1,v.yrs*12)/2:pmt(P,rq,v.yrs*q),n=v.freq==3?Math.ceil((rq?-Math.log(1-P*rq/m)/Math.log(1+rq):P/m)-1e-9):v.yrs*q,y=loan(P,rq,n,m,q),it=y[y.length-1][1],mm=m*q/12;
-return{m,ro:rem,pc,ml:['Monthly mortgage payment','Mortgage payment (twice a month)','Bi-weekly mortgage payment','Accelerated bi-weekly payment'][v.freq],u:['/mo',' twice a month',' bi-weekly',' accel. bi-weekly'][v.freq],hint:`Down payment = ${pc.toFixed(1)}% of price · paid off in ${(n/q).toFixed(1)} yrs`,r:[P,P-rem,it,mm+v.ex],y,bud:{house:mm+v.ex}}}},
+return{m,dp,ro:rem,pc,ml:['Monthly mortgage payment','Mortgage payment (twice a month)','Bi-weekly mortgage payment','Accelerated bi-weekly payment'][v.freq],u:['/mo',' twice a month',' bi-weekly',' accel. bi-weekly'][v.freq],hint:`Down payment = ${pc.toFixed(1)}% of price · paid off in ${(n/q).toFixed(1)} yrs`,r:[P,P-rem,it,mm+v.ex],y,bud:{house:mm+v.ex}}}},
 sav:{t:'📈 Savings growth',main:'Future value',leg:['Your contributions','Growth earned'],lab:['Total contributed','Growth earned','Growth multiple','Value in today’s dollars (2% inflation)'],
 f:[['i0','Starting amount',0,500000,500,5000,'$'],['mc','Monthly contribution',0,5000,25,400,'$'],['ret','Annual return',0,15,.1,6,'%'],['yrs','Years',1,40,1,20,'yrs']],
 calc(v){const y=grow(v.i0,v.mc,v.ret/1200,v.yrs),[c,g]=y[y.length-1];
 return{m:c+g,r:[c,g,c?(c+g)/c:0,(c+g)/Math.pow(1.02,v.yrs)],y,bud:{save:v.mc},x:1}}}};
 C.car2={...C.car,t:'🚙 Car 2 loan',calc(v){const R=C.car.calc(v);R.bud={car2:R.m,car2run:v.run};return R}};C.wed={t:'💍 Wedding',main:'Total wedding cost',leg:['Already saved','Still to save'],lab:['Venue & food (incl. service & tax)','Vendors & extras (incl. tax)','Cost per guest','Monthly savings needed'],
-f:[['guests','Number of guests',0,0,0,150,'guests'],['pg','Package price per guest',0,0,0,155,'$'],['svc','Service charge on the package',0,0,0,20,'%'],['venue','Venue / room rental',0,0,0,0,'$'],['photo','Photo & video',0,0,0,0,'$'],['music','Music / DJ / band',0,0,0,0,'$'],['decor','Flowers & décor',0,0,0,0,'$'],['attire','Attire, rings & beauty',0,0,0,0,'$'],['other','Everything else',0,0,0,0,'$'],['saved','Already saved for the wedding',0,0,0,0,'$'],['mo','Months until the wedding',0,0,0,10,'mo']],
+f:[['guests','Number of guests',0,0,0,150,'guests'],['pg','Package price per guest',0,0,0,155,'$'],['svc','Service charge on the package',0,0,0,20,'%'],['venue','Venue / room rental',0,0,0,0,'$'],['dep','Deposit due up front (venue & vendors)',0,0,0,0,'$'],['photo','Photo & video',0,0,0,0,'$'],['music','Music / DJ / band',0,0,0,0,'$'],['decor','Flowers & décor',0,0,0,0,'$'],['attire','Attire, rings & beauty',0,0,0,0,'$'],['other','Everything else',0,0,0,0,'$'],['saved','Already saved for the wedding',0,0,0,0,'$'],['mo','Months until the wedding',0,0,0,10,'mo']],
 chk:['tax','Add Québec sales tax (14.975%)'],
 calc(v){const t=v.tax?1.14975:1,f=(v.guests*v.pg*(1+v.svc/100)+v.venue)*t,o=(v.photo+v.music+v.decor+v.attire+v.other)*t,T=f+o,sd=Math.min(v.saved,T),rem=T-sd,n=Math.max(Math.round(v.mo),1),nb=Math.min(n,40);
-return{m:T,r:[f,o,v.guests?T/v.guests:0,rem/n],s:[sd,rem],y:Array.from({length:nb},(_,i)=>{const a=sd+rem*(i+1)/nb;return[a,T-a]}),bud:{wed:rem/n}}}};
+return{m:T,dp:v.dep,r:[f,o,v.guests?T/v.guests:0,rem/n],s:[sd,rem],y:Array.from({length:nb},(_,i)=>{const a=sd+rem*(i+1)/nb;return[a,T-a]}),bud:{wed:rem/n}}}};
 const ORD=['car','car2','house','wed','sav'];
 const V={},L={};
 // build calculators
@@ -191,11 +193,15 @@ $('#per').innerHTML=PD.map(([id,nm,x,u,ic],ix)=>`${x>12?'<p class="note kn">👶
 $('#per').onclick=e=>{const h=e.target.closest('.ah');if(!h)return;const a=h.parentNode,o=a.classList.toggle('open');h.setAttribute('aria-expanded',o);if(o){a.querySelectorAll('[data-s]').forEach(c=>c.style.strokeDasharray=`0 ${CI}`);setTimeout(rb,80)}};
 
 $('#kp').innerHTML=[['Planned spending per month','sp'],['Savings rate','sr'],['Left over per year','ly']].map(([l,i])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="v" id="${i}">$0</div></div>`).join('');
+const UP=[['house','🏠 House down payment','#3b82f6'],['car','🚗 Car 1 down payment','#8b5cf6'],['car2','🚙 Car 2 down payment','#ec4899'],['wed','💍 Wedding deposit','#f59e0b']];
+$('#ur').innerHTML=UP.map(([k,l,c])=>`<div class="rw"><span><i class="dot" style="background:${c}"></i>${l}</span><b data-uv="${k}">$0</b></div>`).join('');
+$('#ub').innerHTML=UP.map(([k,l,c])=>`<i style="background:${c};width:0"></i>`).join('');
+function up(){let t=0;const v=UP.map(([k])=>{const x=(L[k]&&L[k].dp)||0;t+=x;return x});tw($('#ut'),t);v.forEach((x,i)=>{tw($(`[data-uv=${UP[i][0]}]`),x);$('#ub').children[i].style.width=(t?x/t*100:0)+'%'})}
 function bi(){$$('[data-b]').forEach(i=>{if(i!==document.activeElement)i.value=+(S.b[i.dataset.b]*i.dataset.x).toFixed(2)})}
 $('#per').addEventListener('input',e=>{const t=e.target,k=t.dataset.b;if(!k)return;S.b[k]=(parseFloat(t.value)||0)/t.dataset.x;sv();bi();rb()});
 $('#per').addEventListener('change',tick);
 $('#clr').onclick=()=>{E.concat('income').forEach(k=>S.b[k]=0);sv();bi();rb();tick()};
-function rb(){const b=S.b,sp=x=>E.reduce((a,k)=>a+(ok(k,x)?b[k]:0),0),ex=sp(1),left=b.income-ex;PD.forEach(([id,nm,x,u])=>{const w=$('#pa-'+id),ex=sp(x),left=b.income-ex,tot=Math.max(b.income,ex)||1;let off=0;
+function rb(){up();const b=S.b,sp=x=>E.reduce((a,k)=>a+(ok(k,x)?b[k]:0),0),ex=sp(1),left=b.income-ex;PD.forEach(([id,nm,x,u])=>{const w=$('#pa-'+id),ex=sp(x),left=b.income-ex,tot=Math.max(b.income,ex)||1;let off=0;
 [...E,'left'].forEach(k=>{const v=k=='left'?Math.max(left,0):ok(k,x)?b[k]:0,l=v/tot*CI,s=w.querySelector(`[data-s=${k}]`).style;s.strokeDasharray=`${Math.max(l-2,0)} ${CI}`;s.strokeDashoffset=-off;off+=l});
 const cv=w.querySelector('[data-cv]');tw(cv,Math.abs(left)*x);cv.style.color=left<0?'var(--bad)':'var(--acc)';w.querySelector('[data-cl]').textContent=(left<0?'over budget ':'left over ')+u;const ps=w.querySelector('[data-ps]');tw(ps,left*x,v=>v<0?money(-v)+' over':money(v)+' left');ps.style.color=left<0?'var(--bad)':'';w.querySelector('[data-dl]').innerHTML=`<span>Income <b>${money(b.income*x)}</b></span><span>Spending <b>${money(ex*x)}</b></span><span>Share used <b>${pct(b.income?ex/b.income:0)}</b></span>`});
 tw($('#sp'),ex);tw($('#sr'),b.income?b.save/b.income:0,pct);tw($('#ly'),left*12);$('#ly').style.color=left<0?'var(--bad)':'';
