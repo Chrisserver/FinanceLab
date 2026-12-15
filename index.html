@@ -155,7 +155,7 @@ C.car2={...C.car,t:'🚙 Car 2 loan',calc(v){const R=C.car.calc(v);R.bud={car2:R
 f:[['guests','Number of guests',0,0,0,150,'guests'],['pg','Package price per guest',0,0,0,155,'$'],['svc','Service charge on the package',0,0,0,20,'%'],['venue','Venue / room rental',0,0,0,0,'$'],['dep','Deposit due up front (venue & vendors)',0,0,0,0,'$'],['photo','Photo & video',0,0,0,0,'$'],['music','Music / DJ / band',0,0,0,0,'$'],['decor','Flowers & décor',0,0,0,0,'$'],['attire','Attire, rings & beauty',0,0,0,0,'$'],['other','Everything else',0,0,0,0,'$'],['saved','Already saved for the wedding',0,0,0,0,'$'],['mo','Months until the wedding',0,0,0,10,'mo']],
 chk:['tax','Add Québec sales tax (14.975%)'],
 calc(v){const t=v.tax?1.14975:1,f=(v.guests*v.pg*(1+v.svc/100)+v.venue)*t,o=(v.photo+v.music+v.decor+v.attire+v.other)*t,T=f+o,sd=Math.min(v.saved,T),rem=T-sd,n=Math.max(Math.round(v.mo),1),nb=Math.min(n,40);
-return{m:T,dp:v.dep,r:[f,o,v.guests?T/v.guests:0,rem/n],s:[sd,rem],y:Array.from({length:nb},(_,i)=>{const a=sd+rem*(i+1)/nb;return[a,T-a]}),bud:{wed:rem/n}}}};
+return{m:T,dp:T,r:[f,o,v.guests?T/v.guests:0,rem/n],s:[sd,rem],y:Array.from({length:nb},(_,i)=>{const a=sd+rem*(i+1)/nb;return[a,T-a]}),bud:{wed:rem/n}}}};
 const ORD=['car','car2','house','wed','sav'];
 const V={},L={};
 // build calculators
@@ -193,7 +193,7 @@ $('#per').innerHTML=PD.map(([id,nm,x,u,ic],ix)=>`${x>12?'<p class="note kn">👶
 $('#per').onclick=e=>{const h=e.target.closest('.ah');if(!h)return;const a=h.parentNode,o=a.classList.toggle('open');h.setAttribute('aria-expanded',o);if(o){a.querySelectorAll('[data-s]').forEach(c=>c.style.strokeDasharray=`0 ${CI}`);setTimeout(rb,80)}};
 
 $('#kp').innerHTML=[['Planned spending per month','sp'],['Savings rate','sr'],['Left over per year','ly']].map(([l,i])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="v" id="${i}">$0</div></div>`).join('');
-const UP=[['house','🏠 House down payment','#3b82f6'],['car','🚗 Car 1 down payment','#8b5cf6'],['car2','🚙 Car 2 down payment','#ec4899'],['wed','💍 Wedding deposit','#f59e0b']];
+const UP=[['house','🏠 House down payment','#3b82f6'],['car','🚗 Car 1 down payment','#8b5cf6'],['car2','🚙 Car 2 down payment','#ec4899'],['wed','💍 Wedding (total cost)','#f59e0b']];
 $('#ur').innerHTML=UP.map(([k,l,c])=>`<div class="rw"><span><i class="dot" style="background:${c}"></i>${l}</span><b data-uv="${k}">$0</b></div>`).join('');
 $('#ub').innerHTML=UP.map(([k,l,c])=>`<i style="background:${c};width:0"></i>`).join('');
 function up(){let t=0;const v=UP.map(([k])=>{const x=(L[k]&&L[k].dp)||0;t+=x;return x});tw($('#ut'),t);v.forEach((x,i)=>{tw($(`[data-uv=${UP[i][0]}]`),x);$('#ub').children[i].style.width=(t?x/t*100:0)+'%'})}
