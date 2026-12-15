@@ -154,7 +154,7 @@ return{m:c+g,r:[c,g,c?(c+g)/c:0,(c+g)/Math.pow(1.02,v.yrs)],y,bud:{save:v.mc},x:
 C.car2={...C.car,t:'🚙 Car 2 loan',calc(v){const R=C.car.calc(v);R.bud={car2:R.m,car2run:v.run};return R}};C.wed={t:'💍 Wedding',main:'Total wedding cost',leg:['Already saved','Still to save'],lab:['Venue & food (incl. service & tax)','Vendors & extras (incl. tax)','Cost per guest','Monthly savings needed'],
 f:[['guests','Number of guests',0,0,0,150,'guests'],['pg','Package price per guest',0,0,0,155,'$'],['svc','Service charge on the package',0,0,0,20,'%'],['venue','Venue / room rental',0,0,0,0,'$'],['dep','Deposit due up front (venue & vendors)',0,0,0,0,'$'],['photo','Photo & video',0,0,0,0,'$'],['music','Music / DJ / band',0,0,0,0,'$'],['decor','Flowers & décor',0,0,0,0,'$'],['attire','Attire, rings & beauty',0,0,0,0,'$'],['other','Everything else',0,0,0,0,'$'],['saved','Already saved for the wedding',0,0,0,0,'$'],['mo','Months until the wedding',0,0,0,10,'mo']],
 chk:['tax','Add Québec sales tax (14.975%)'],
-calc(v){const t=v.tax?1.14975:1,f=(v.guests*v.pg*(1+v.svc/100)+v.venue)*t,o=(v.photo+v.music+v.decor+v.attire+v.other+v.dep)*t,T=f+o,sd=Math.min(v.saved,T),rem=T-sd,n=Math.max(Math.round(v.mo),1),nb=Math.min(n,40);
+calc(v){const t=v.tax?1.14975:1,f=(v.guests*v.pg*(1+v.svc/100)+v.venue)*t,o=(v.photo+v.music+v.decor+v.attire+v.other)*t,T=f+o,sd=Math.min(v.saved+v.dep,T),rem=T-sd,n=Math.max(Math.round(v.mo),1),nb=Math.min(n,40);
 return{m:T,dp:T,r:[f,o,v.guests?T/v.guests:0,rem/n],s:[sd,rem],y:Array.from({length:nb},(_,i)=>{const a=sd+rem*(i+1)/nb;return[a,T-a]}),bud:{wed:rem/n}}}};
 const ORD=['car','car2','house','wed','sav'];
 const V={},L={};
